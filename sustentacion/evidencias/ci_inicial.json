@@ -1,0 +1,25 @@
+{
+  "commit": "413e6e95fadb9c4aad5f4e43d0c012af7719af50",
+  "pull_request": "https://github.com/ProyectoDeSoftwareAmbiGPS/AmbiGPSBeta/pull/21",
+  "runs": [
+    {
+      "id": 46953013220,
+      "head_sha": "413e6e95fadb9c4aad5f4e43d0c012af7719af50",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ProyectoDeSoftwareAmbiGPS/AmbiGPSBeta/actions/runs/46953013220",
+      "updated_at": "2026-12-02T19:33:40Z"
+    },
+    {
+      "id": 46953042225,
+      "head_sha": "413e6e95fadb9c4aad5f4e43d0c012af7719af50",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ProyectoDeSoftwareAmbiGPS/AmbiGPSBeta/actions/runs/46953042225",
+      "updated_at": "2026-12-02T19:33:37Z"
+    }
+  ],
+  "nota": "Ejecuciones iniciales aprobadas. La revisión posterior del workflow actualiza las versiones oficiales de las acciones."
+}
