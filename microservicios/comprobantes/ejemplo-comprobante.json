@@ -1,0 +1,10 @@
+{
+  "idSolicitud": 10,
+  "idReciclaje": 20,
+  "fechaRecoleccion": "2026-12-02T10:30:00",
+  "ciudadano": "Julián Alejandro Miño Cabrera",
+  "reciclador": "Dar Nelli Rivera Ortega",
+  "material": "Vidrio",
+  "pesoKg": 2.50,
+  "descripcion": "Botellas y frascos entregados para reciclaje."
+}

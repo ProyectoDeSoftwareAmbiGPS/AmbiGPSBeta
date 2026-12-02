@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Archivos temporales de Word al abrir los documentos de sustentación
+~$*

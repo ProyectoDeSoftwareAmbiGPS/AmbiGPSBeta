@@ -1,0 +1,39 @@
+AMBIGPS — ESTADO DE LA PREPARACION FINAL
+2 de diciembre de 2026
+
+COMPROBADO EN LOCAL
+[OK] Backend: Maven verify completo, 29 pruebas, 0 fallos y 0 errores.
+[OK] Microservicio: Maven verify completo, 5 pruebas, 0 fallos y 0 errores.
+[OK] Backend de pruebas separado: ambigps_pruebas_automaticas.
+[OK] Ensayo HTTP: login, roles, solicitud, asignacion, reciclaje y cierre.
+[OK] PDF integrado desde 8080 con respuesta 200.
+[OK] Sin token 401, rol USUARIO sin permisos 403.
+[OK] Generador detenido 503; backend disponible; recuperacion PDF 200.
+[OK] INSERT y DELETE del reciclaje registrados por auditoria con actor.
+[OK] Reportes, capturas y PDF de respaldo en sustentacion/evidencias.
+
+COMO USAR LO QUE QUEDO INICIADO
+El backend escucha en 8080. El generador iniciado por scripts escucha en 8081.
+Para detener SOLO ese generador:
+.\scripts\Controlar-Microservicio.ps1 -Accion detener
+Para volver a iniciarlo:
+.\scripts\Controlar-Microservicio.ps1 -Accion iniciar
+Si prefieren usar su propia terminal para Ctrl+C, primero detener la instancia
+administrada por scripts y luego ejecutar el comando java -jar de la guia.
+
+PARA REPETIR EL ENSAYO AUTOMATIZADO
+Con backend y MySQL disponibles:
+.\scripts\Ensayar-Sustentacion.ps1
+Crea y retira sus propios registros. No elimina datos anteriores.
+El reporte conserva los IDs usados, que ya no existen al finalizar el ensayo.
+Para mostrar el flujo manual en clase deben crear registros nuevos.
+
+GUIA ACTUAL
+Usar Guia_completa_actualizada_AmbiGPS.docx y el guion TXT actualizado.
+Las capturas JPG muestran reportes de ejecuciones reales, no pantallas del IDE.
+El ensayo oral y el cronometro de 15 minutos deben practicarlos Alejandro y DarNelli.
+
+CI
+El workflow ya incluye backend y microservicio, la rama final y reportes descargables.
+El resultado remoto y su enlace se registran aparte en evidencias/ci_github.json
+cuando GitHub complete la ejecucion. No confundir el reporte local con el CI remoto.

@@ -1,0 +1,120 @@
+{
+  "fecha": "2026-12-02T14:26:52-05:00",
+  "ejecucion": "Suites completas con Maven verify; backend en MySQL separado ambigps_pruebas_automaticas",
+  "proyectos": [
+    {
+      "proyecto": "Backend",
+      "pruebas": 29,
+      "fallos": 0,
+      "errores": 0,
+      "clases": [
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.AmbiGpsBetaApplicationTests",
+          "pruebas": 1,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.controller.AuthControllerTest",
+          "pruebas": 1,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.controller.LoginExitosoTest",
+          "pruebas": 1,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.controller.TipoMaterialControllerTest",
+          "pruebas": 1,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.integration.CatalogoIntegracionTest",
+          "pruebas": 1,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.integration.LoginIntegracionTest",
+          "pruebas": 1,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.security.JwtServiceTest",
+          "pruebas": 3,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.service.ComprobanteClientTest",
+          "pruebas": 5,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.service.ComprobanteDatosServiceTest",
+          "pruebas": 3,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.service.GestionSolicitudesTest",
+          "pruebas": 3,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.service.QRServiceTest",
+          "pruebas": 2,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.service.SolicitudRecoleccionServiceTest",
+          "pruebas": 6,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        },
+        {
+          "clase": "com.example.seven.AmbiGPSBeta.service.TipoMaterialServiceTest",
+          "pruebas": 1,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        }
+      ]
+    },
+    {
+      "proyecto": "Microservicio",
+      "pruebas": 5,
+      "fallos": 0,
+      "errores": 0,
+      "clases": [
+        {
+          "clase": "com.ambigps.comprobantes.ComprobanteApiTest",
+          "pruebas": 5,
+          "fallos": 0,
+          "errores": 0,
+          "omitidas": 0
+        }
+      ]
+    }
+  ]
+}
