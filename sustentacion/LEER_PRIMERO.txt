@@ -1,4 +1,4 @@
-AMBIGPS — ESTADO DE LA PREPARACION FINAL
+﻿AMBIGPS — ESTADO DE LA PREPARACION FINAL
 2 de diciembre de 2026
 
 COMPROBADO EN LOCAL
@@ -35,5 +35,13 @@ El ensayo oral y el cronometro de 15 minutos deben practicarlos Alejandro y DarN
 
 CI
 El workflow ya incluye backend y microservicio, la rama final y reportes descargables.
-El resultado remoto y su enlace se registran aparte en evidencias/ci_github.json
-cuando GitHub complete la ejecucion. No confundir el reporte local con el CI remoto.
+CI REMOTO APROBADO: backend y microservicio. Enlace y commit en evidencias/ci_github.json. Captura: evidencias/ci_github.jpg.
+
+
+PR EN BORRADOR PARA REVISION DEL EQUIPO
+https://github.com/ProyectoDeSoftwareAmbiGPS/AmbiGPSBeta/pull/21
+No se ha integrado en main. DarNelli puede revisar los cambios.
+
+CI APROBADO CON ACCIONES ACTUALIZADAS
+https://github.com/ProyectoDeSoftwareAmbiGPS/AmbiGPSBeta/actions/runs/46953843746
+Queda que Alejandro y DarNelli ensayen y cronometren los 15 minutos.
