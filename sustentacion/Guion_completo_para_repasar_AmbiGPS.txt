@@ -1,0 +1,553 @@
+﻿Teoría explicada y demostración en vivo paso a paso
+
+Alejandro y DarNelli  •  Proyecto de Software II  •  2 de diciembre de 2026
+
+El objetivo de esta guía es que sepan qué hacer, entiendan qué está ocurriendo y puedan explicarlo al profesor. Incluye el guion hablado, los clics en Swagger, los datos que deben enviar, los resultados y el código que participa. Se apoya en la guía final del docente y en el proyecto local actual.
+
+
+CÓMO ESTUDIAR Y CÓMO PRESENTAR
+
+Para estudiar, lean todas las páginas y ejecuten el recorrido una vez. Para sustentar, usen los tiempos siguientes y digan las frases de “Puedes decir”. Los apartados de teoría y apoyo sirven para comprender y responder preguntas; no hay que leer las trece páginas durante los quince minutos.
+
+
+
+Tiempo | Quién | Qué hace
+
+0 a 1:30 | Alejandro | Presentación, problema y objetivo
+
+1:30 a 3:00 | DarNelli | Stack y arquitectura
+
+3:00 a 6:00 | Alejandro | Sin token, login, catálogo y solicitud
+
+6:00 a 8:30 | DarNelli | Roles, asignación, registro y cierre
+
+8:30 a 11:30 | DarNelli | PDF desde 8080 y caída del generador
+
+11:30 a 13:00 | Ambos | Explicación del código de integración
+
+13:00 a 15:00 | Ambos | Valor, aprendizajes y mejoras
+
+
+LA HISTORIA QUE VAMOS A DEMOSTRAR
+
+Un usuario solicita recoger vidrio. Un reciclador recibe la asignación, registra 2,50 kg y completa la solicitud. Después pide un comprobante. La API principal lee los datos de MySQL y llama al generador independiente para recibir el PDF.
+
+Antes de entrar deben funcionar MySQL, el backend en 8080 y el generador en 8081. El arranque se hace fuera de los quince minutos. No necesitan modificar Java en vivo ni publicar cambios en GitHub para demostrar este flujo local.
+
+
+
+=================================================================
+CONCEPTOS PARA ENTENDER LO QUE HACEMOS
+=================================================================
+
+API y backend. El backend procesa la información del sistema. La API ofrece operaciones para que un cliente le pida acciones. Aquí Swagger actúa como cliente y el backend responde; no estamos mostrando una interfaz web para el usuario final.
+
+Endpoint. Es una operación identificada por un método HTTP y una ruta. GET consulta, POST crea o procesa y PATCH modifica una parte del recurso. GET /api/reciclajes y POST /api/reciclajes son operaciones diferentes aunque compartan la ruta.
+
+JSON. Es el formato de texto para enviar los datos. En el login enviamos correo y password; en un reciclaje enviamos la solicitud, el peso y la descripción. Las claves deben conservar sus nombres exactos.
+
+JWT y roles. Autenticación comprueba quién eres. Autorización decide qué puedes hacer. El login válido entrega un token firmado; el filtro valida las peticiones posteriores. El rol USUARIO crea solicitudes; RECICLADOR atiende y registra reciclajes; ADMIN administra, por ejemplo, los roles.
+
+Capas. Controller recibe la petición y arma la respuesta. Service contiene la lógica. Repository accede a datos mediante JPA. Una entidad representa datos persistidos y un DTO transporta los campos necesarios entre componentes o aplicaciones.
+
+
+TECNOLOGÍAS DEL PROYECTO
+
+Java y Spring Boot ejecutan las aplicaciones. Spring Web expone las rutas HTTP. Spring Security y JWT gestionan autenticación y permisos. Spring Data JPA e Hibernate relacionan las entidades con MySQL. Maven compila y ejecuta pruebas. Swagger documenta y permite probar la API. PDFBox genera el PDF en el microservicio.
+
+
+CÓMO VIAJA UNA PETICIÓN
+
+Swagger -> HTTP y JWT -> API principal 8080
+  Filtro -> Controller -> Service -> Repository -> MySQL
+  Respuesta JSON o PDF <- API principal <- resultado
+
+Para el comprobante:
+8080 -> JSON por HTTP -> generador 8081 -> PDF
+8080 <- bytes del PDF <------------------ 8081
+Swagger recibe el PDF desde 8080
+
+Usuario, reciclador y material se relacionan con las solicitudes. Un usuario puede crear muchas solicitudes y un reciclador atender varias. Cada reciclaje referencia una solicitud. Los datos del comprobante se obtienen de esas relaciones; el generador no conoce las tablas ni consulta MySQL.
+
+
+
+=================================================================
+PREPARAR LAS VENTANAS Y LAS APLICACIONES
+=================================================================
+
+
+ANTES DE EMPEZAR EL CRONÓMETRO
+
+Haces. Inicia el servicio MySQL. Abre VS Code en AmbiGPSBeta, este Word y el TXT de peticiones. Si ya existe un proceso en el puerto esperado, úsalo en vez de iniciar otro. Deja dos terminales identificadas: backend y generador.
+
+Terminal 1, dentro de la carpeta del proyecto:
+
+Set-Location 'D:\Mio\Docuemnto\PROYECTO DE SOFTWARE II\AmbiGPSBeta'
+.\mvnw.cmd spring-boot:run
+
+Entiendes. El wrapper Maven ejecuta Spring Boot, que inicia el backend y conecta con MySQL. Espera Started y verifica que no termina con una excepción. La aplicación utiliza el puerto 8080.
+
+Terminal 2, desde la misma carpeta:
+
+java -jar microservicios/comprobantes/target/comprobantes-0.0.1-SNAPSHOT.jar
+
+Entiendes. Java ejecuta el archivo JAR del generador como otro proceso. Espera Started. Su puerto predeterminado es 8081. Si el JAR no existe o cambiaron su código, constrúyanlo antes de presentar:
+
+.\mvnw.cmd -f microservicios/comprobantes/pom.xml clean verify
+
+
+ABRIR SWAGGER Y APRENDER SUS BOTONES
+
+Principal: http://localhost:8080/swagger-ui/index.html
+Generador: http://localhost:8081/swagger-ui/index.html
+
+Trabajaremos en el Swagger principal. Para cada operación: desplegar la fila del método, pulsar Try it out, llenar los parámetros o pegar el JSON y pulsar Execute. Leer Server response y Code. La sección Responses solo documenta posibles respuestas; no acredita una ejecución.
+
+Para iniciar sesión, usar POST /api/auth/login. Luego copiar el valor de token de la respuesta, sin comillas. Arriba, Authorize → pegar token sin escribir Bearer → Authorize → Close. Para cambiar de rol: Authorize → Logout → pegar el nuevo token → Authorize → Close. El login por sí solo no cambia el token guardado.
+
+Comprobación previa. Los IDs verificados en esta base son usuario 4, reciclador 2 y material Vidrio 3. Si se recrea la base, deben confirmarse de nuevo. Los IDs de solicitud y reciclaje se copian siempre de sus respuestas. Usen cuentas y peso de demostración, no datos sensibles de terceros.
+
+
+
+=================================================================
+COMENZAR LA EXPOSICIÓN Y HACER EL LOGIN
+=================================================================
+
+
+ALEJANDRO PRESENTA EL PROBLEMA DE 0 A 1 MINUTO 30 SEGUNDOS
+
+Puedes decir. “Somos Alejandro y DarNelli. AmbiGPS busca organizar las solicitudes de recolección de material reciclable y registrar quién solicita, quién atiende y qué material se recupera. Hoy mostraremos el backend y un flujo completo que termina en un comprobante PDF generado por un servicio independiente”.
+
+
+DARNELLI EXPLICA LA ARQUITECTURA DE 1 MINUTO 30 SEGUNDOS A 3 MINUTOS
+
+Puedes decir. “Usamos Java con Spring Boot, Spring Security y JWT, JPA y MySQL. La API principal corre en 8080. El generador de PDF es otro proyecto y proceso en 8081, usa PDFBox y recibe los datos por REST. En ambos casos podemos enviar peticiones desde Swagger”.
+
+
+PRUEBA 1 RUTA PRIVADA SIN TOKEN
+
+Haces. En Swagger principal, usar Authorize → Logout si había una sesión autorizada → Close. Abrir GET /api/tipos-material → Try it out → Execute.
+
+Ves. Server response Code 401. La respuesta puede no tener texto; el código es lo que debes señalar.
+
+Entiendes. Esta ruta exige autenticación. Swagger no envió un JWT válido, por eso no permite consultar el catálogo.
+
+Puedes decir. “Sin token recibimos 401 Unauthorized. Es el comportamiento esperado de una ruta privada”.
+
+
+PRUEBA 2 INICIAR SESIÓN COMO USUARIO
+
+Abrir POST /api/auth/login → Try it out → pegar:
+
+{
+  "correo": "usuario1@ambigps.com",
+  "password": "Usuar@123456"
+}
+
+Haces. Pulsar Execute. Copiar token y autorizarlo con el botón Authorize. Estas son credenciales de demostración del proyecto; no es necesario registrar otra cuenta.
+
+Ves. Código 200, un campo token y tipo Bearer.
+
+Entiendes. AuthController entrega las credenciales a AuthenticationManager. CustomUserDetailsService busca el correo y Spring Security verifica la contraseña con el hash BCrypt. Si se autentica, JwtService genera el token; si falla, el controlador devuelve 401.
+
+Puedes decir. “El login válido nos entrega un JWT. Lo enviamos en las siguientes peticiones mediante Authorization: Bearer para identificar al usuario”.
+
+
+
+=================================================================
+CONSULTAR MATERIALES Y CREAR LA SOLICITUD
+=================================================================
+
+
+ALEJANDRO CONTINÚA DE 3 A 6 MINUTOS
+
+Haces. Con el token USUARIO autorizado, abrir GET /api/tipos-material → Try it out → Execute. Verificar que Vidrio tiene idTipoMaterial 3 en esta base.
+
+Ves. Código 200 y la lista de materiales.
+
+Entiendes. Ahora sí enviamos un token válido y el rol USUARIO tiene permiso de lectura. No creamos materiales: consultamos el catálogo que ya existe.
+
+Puedes decir. “La misma consulta que sin token respondió 401 ahora responde 200 porque ya estamos autenticados y este rol puede consultar el catálogo”.
+
+
+PRUEBA 3 CREAR UNA SOLICITUD DE VIDRIO
+
+Abrir POST /api/solicitudes → Try it out → reemplazar el ejemplo por:
+
+{
+  "usuario": {"idUsuario": 4},
+  "tipoMaterial": {"idTipoMaterial": 3}
+}
+
+Haces. Pulsar Execute y copiar idSolicitud de la respuesta. Anotarlo como ID_SOLICITUD. No enviar idSolicitud ni asumir que será 1. El número lo genera MySQL.
+
+Ves. Código 201 Created, idSolicitud, estado PENDIENTE y fechaSolicitud.
+
+Entiendes. usuario.idUsuario referencia al ciudadano de demostración; tipoMaterial.idTipoMaterial referencia a Vidrio. El controlador recibe el JSON y llama a crearSolicitud. Ese servicio fija la fecha y PENDIENTE, y el repositorio guarda el registro. La solicitud expresa una necesidad; todavía no acredita material recolectado.
+
+Puedes decir. “Creamos una solicitud de recolección. El servicio la inicia en PENDIENTE y registra la fecha. La base devuelve el identificador que usaremos durante el resto del flujo”.
+
+
+DATOS QUE DEBES GUARDAR
+
+ID_SOLICITUD = __________________________
+ID_RECICLAJE = __________________________  (se obtiene más adelante)
+
+Cuando la guía dice ID_SOLICITUD, reemplázalo por el número recibido, sin comillas ni llaves. En Swagger, las rutas con {id} presentan un campo para ese número; no hay que modificar el código de la aplicación.
+
+Límite que debes conocer. La creación usa el usuario indicado en el JSON. La configuración actual controla permisos por rol; no presenta una comprobación completa de propiedad por usuario. No afirmes que el sistema ya impide todos los accesos cruzados entre cuentas del mismo rol.
+
+
+
+=================================================================
+MOSTRAR PERMISOS Y ASIGNAR AL RECICLADOR
+=================================================================
+
+
+DARNELLI COMIENZA SU PARTE DE 6 A 8 MINUTOS 30 SEGUNDOS
+
+Haces. Antes de cambiar de cuenta, mantener el token USUARIO. Ejecutar GET /api/roles en Swagger principal.
+
+Ves. 403 Forbidden. No se debe cambiar la configuración para hacer que este usuario reciba 200.
+
+Entiendes. El usuario está autenticado, pero /api/roles exige ADMIN. A diferencia del 401, aquí hay una identidad válida y faltan permisos.
+
+Puedes decir. “El 403 muestra el control por roles: el usuario inició sesión, pero no puede administrar roles. Un resultado denegado también puede ser una prueba correcta”.
+
+
+PRUEBA 4 CAMBIAR A LA CUENTA DEL RECICLADOR
+
+En POST /api/auth/login, ejecutar:
+
+{
+  "correo": "reciclador1@ambigps.com",
+  "password": "Recicl@123456"
+}
+
+Haces. Copiar el token nuevo. Authorize → Logout del anterior → pegar nuevo token → Authorize → Close. No basta con cambiar el JSON de login.
+
+Entiendes. Seguimos usando la misma API; lo que cambia es la identidad y los permisos de la petición. RECICLADOR puede asignar y modificar solicitudes, registrar reciclajes y descargar sus comprobantes según la protección actual del grupo de rutas.
+
+
+PRUEBA 5 ASIGNAR LA SOLICITUD
+
+PATCH /api/solicitudes/{id}/asignar/{idReciclador}
+
+Haces. Try it out. En id colocar ID_SOLICITUD; en idReciclador colocar 2. Execute. Esta operación no necesita un cuerpo JSON.
+
+Ves. 200, reciclador asignado y estado ASIGNADO.
+
+Entiendes. El servicio busca la solicitud, busca al usuario 2, comprueba que su rol es RECICLADOR y guarda la relación. Después cambia el estado a ASIGNADO. El rol autoriza la operación; esa comprobación del servicio valida a quién estamos asignando.
+
+Puedes decir. “Asignamos un reciclador existente. El servicio comprueba su rol y relaciona su cuenta con la solicitud, que pasa a ASIGNADO”.
+
+Si aparece 403, revisen que Authorize tiene el token del reciclador. Si se usa otro ID de cuenta, primero comprueben que esa cuenta existe y tiene ese rol.
+
+
+
+=================================================================
+REGISTRAR EL MATERIAL Y COMPLETAR LA SOLICITUD
+=================================================================
+
+
+PRUEBA 6 REGISTRAR LOS DATOS DE LA RECOLECCIÓN
+
+Con token RECICLADOR, abrir POST /api/reciclajes → Try it out. Pegar el JSON siguiente y sustituir ID_SOLICITUD por el número real:
+
+{
+  "solicitud": {"idSolicitud": ID_SOLICITUD},
+  "pesoKg": 2.50,
+  "descripcion": "Recolección de vidrio para la demostración de AmbiGPS"
+}
+
+Haces. Execute. Guardar idReciclaje como ID_RECICLAJE. El texto ID_SOLICITUD es una indicación para reemplazar; mientras permanezca así, el bloque no es JSON válido.
+
+Ves. 201 Created, idReciclaje, pesoKg, descripción y fechaRegistro.
+
+Entiendes. ReciclajeService guarda el registro asociado a la solicitud. El peso mínimo permitido por la entidad es 0,01 kg. El peso 2,50 es un dato de demostración que escribimos; no procede de una balanza conectada. El nuevo idReciclaje identifica este registro, no la solicitud.
+
+Puedes decir. “Ya no estamos registrando una intención de recolección, sino el material recuperado. Guardamos el peso y una descripción, asociados a la solicitud anterior”.
+
+
+PRUEBA 7 COMPLETAR LA SOLICITUD
+
+PATCH /api/solicitudes/{id}/estado/{estado}
+
+Haces. En id poner ID_SOLICITUD. En estado usar COMPLETADO. No lleva JSON. Pulsar Execute.
+
+Ves. 200, estado COMPLETADO y fechaFinalizacion.
+
+Entiendes. cambiarEstado asigna el nuevo estado y, cuando es COMPLETADO, fija la fecha de finalización. La creación de un reciclaje no hace por sí sola este cambio; por eso lo ejecutamos explícitamente. No afirmes que existen todas las reglas de transición automática entre estados.
+
+Puedes decir. “Cerramos la atención de la solicitud. El servicio actualiza el estado y registra cuándo finalizó”.
+
+
+COMPROBACIÓN RÁPIDA ANTES DEL PDF
+
+Tenemos una solicitud con usuario, material y reciclador asignado, y un reciclaje con peso. Para el PDF utilizaremos ID_RECICLAJE. Para volver a consultar la solicitud con GET /api/solicitudes/{id}, utilizaremos ID_SOLICITUD.
+
+Si necesitas una captura de respaldo, toma una con el 201 y el identificador visibles, y otra con COMPLETADO y fechaFinalizacion. La guía final exige demostración en vivo; las capturas ayudan si falla el equipo.
+
+
+
+=================================================================
+DESCARGAR EL PDF MEDIANTE EL MICROSERVICIO
+=================================================================
+
+
+DARNELLI DE 8 MINUTOS 30 SEGUNDOS A 11 MINUTOS 30 SEGUNDOS
+
+GET http://localhost:8080/api/reciclajes/{id}/comprobante
+
+Haces. En el Swagger principal, abrir esta operación → Try it out → id = ID_RECICLAJE → Execute. Mantener token RECICLADOR. Señalar que la URL que estamos consumiendo es 8080.
+
+Ves. 200 y Content-Type application/pdf. En Server response, pulsar Download file o el enlace de descarga. Abrir el archivo con el visor PDF y mostrar ciudadano, reciclador, material, peso y fecha.
+
+Puedes decir. “El usuario de la API pide el comprobante a AmbiGPS. El backend lee la información guardada y llama al generador independiente. Este devuelve el documento y AmbiGPS lo entrega como archivo descargable”.
+
+
+QUÉ SUCEDE POR DENTRO EN ESE MOMENTO
+
+1. Spring Security valida el JWT y comprueba el permiso de la ruta.
+2. ComprobanteController recibe idReciclaje.
+3. ComprobanteDatosService consulta ReciclajeRepository y obtiene los datos de la solicitud relacionada. Si no existe el registro responde 404; si falta, por ejemplo, reciclador asignado responde 409.
+4. Forma ComprobanteRequest, un DTO con los campos necesarios.
+5. ComprobanteClient usa RestClient para hacer POST /api/comprobantes en 8081 y envía el DTO como JSON.
+6. El generador valida los datos y ComprobantePdfService usa PDFBox para construir el PDF.
+7. El backend comprueba la respuesta y devuelve sus bytes con el tipo PDF y un nombre de archivo.
+
+
+CUÁL ES LA RESPONSABILIDAD DE CADA APLICACIÓN
+
+Backend 8080. Mantiene las entidades y la base de datos, aplica los permisos del usuario, reúne los datos y gestiona la llamada al otro proceso.
+
+Generador 8081. Convierte los datos recibidos en un comprobante PDF. Tiene proyecto Maven, punto de arranque y puerto propios. No tiene base de datos propia porque esta función es de procesamiento.
+
+Puedes decir. “Separamos una función concreta: generar el comprobante. Si cambia el diseño del PDF, podemos trabajar en el generador sin mezclarlo con la lógica de solicitudes y usuarios”.
+
+La fecha del comprobante corresponde a fechaRegistro del reciclaje. El archivo no es un certificado con firma digital ni verifica automáticamente que se pesó el material. Una llamada directa al Swagger de 8081 sirve como apoyo, pero no reemplaza la demostración integrada desde 8080.
+
+
+
+=================================================================
+DEMOSTRAR LA CAÍDA Y RECUPERACIÓN DEL SERVICIO
+=================================================================
+
+
+PRUEBA 9 DETENER ÚNICAMENTE EL GENERADOR
+
+Haces. Dejar abiertos Swagger y el PDF. Si iniciaste el generador en tu terminal, detenerlo con Ctrl+C. Si está iniciado por los scripts de preparación, ejecutar .\scripts\Controlar-Microservicio.ps1 -Accion detener. Esperar a que termine. No detener el backend ni MySQL.
+
+Entiendes. El backend y el generador son procesos separados. El puerto 8081 deja de atender, mientras 8080 puede continuar recibiendo otras peticiones.
+
+Haces. Volver al Swagger principal y repetir exactamente GET /api/reciclajes/{id}/comprobante con el mismo ID_RECICLAJE y token RECICLADOR.
+
+Ves. Con el proceso detenido, se espera 503 y un detalle indicando que el generador no está disponible. Si todavía llega un PDF con 200, comprobar que el proceso de 8081 realmente terminó.
+
+Puedes decir. “Provocamos una falla de conexión controlada. AmbiGPS responde 503 para informar que el servicio del que depende esta función no está disponible”.
+
+
+MOSTRAR QUE EL BACKEND CONTINÚA FUNCIONANDO
+
+Haces. Ejecutar GET /api/tipos-material con el mismo token. Se espera 200 y la lista de materiales.
+
+Entiendes. Consultar el catálogo no requiere el generador. El fallo de ese proceso afecta la funcionalidad del PDF, pero esta consulta sigue operativa. No significa que todas las funciones sean inmunes a cualquier falla.
+
+Puedes decir. “El catálogo sigue respondiendo. La generación de PDF tiene su propio proceso y su indisponibilidad se comunica sin detener esta consulta del backend”.
+
+
+PRUEBA 10 RECUPERAR EL SERVICIO
+
+Para recuperarlo, ejecuta el comando siguiente en tu terminal. Si prefieres mantener el control con los scripts, usa .\scripts\Controlar-Microservicio.ps1 -Accion iniciar.
+
+java -jar microservicios/comprobantes/target/comprobantes-0.0.1-SNAPSHOT.jar
+
+Haces. Esperar Started. Repetir la descarga desde 8080. Se espera 200 y el PDF otra vez. No hay que recrear la solicitud ni el reciclaje.
+
+Puedes decir. “Reiniciamos únicamente el generador y recuperamos la descarga utilizando los mismos datos guardados. Así mostramos su ejecución independiente y su integración real”.
+
+
+SI PREGUNTA POR LOS TIEMPOS DE ESPERA
+
+ComprobantesConfig configura 2 segundos para la conexión y 5 para la respuesta. El cliente traduce problemas de conexión a 503 y el tiempo de espera agotado a 504. Una respuesta incorrecta del generador puede producir 502. Son tratamientos distintos de los 401 y 403 del control de acceso.
+
+Ensayen esta parada y recuperación antes de la clase, desde terminales que ustedes controlen. Dos procesos con distintos puertos en el mismo equipo cumplen la alternativa de entorno independiente permitida en la guía; no son dos servidores físicos ni un despliegue en la nube.
+
+
+
+=================================================================
+EXPLICAR LAS LÍNEAS DEL CÓDIGO DE INTEGRACIÓN
+=================================================================
+
+
+AMBOS DE 11 MINUTOS 30 SEGUNDOS A 13 MINUTOS
+
+En VS Code, Ctrl+P permite buscar el nombre del archivo. Si aparecen dos ComprobanteController.java, distinguir el que está en src/main del que está dentro de microservicios/comprobantes. Mostrar solo estos puntos; no leer todas las clases.
+
+
+ALEJANDRO MUESTRA COMPROBANTECONTROLLER DEL BACKEND
+
+byte[] pdf = cliente.generar(datosService.cargar(id));
+
+Qué significa. id es el identificador recibido por la ruta. Primero se ejecuta datosService.cargar(id), que obtiene los datos. Ese resultado se entrega a cliente.generar, que llama al generador. byte[] guarda los bytes del archivo PDF recibido.
+
+Puedes decir. “Esta línea conecta las dos tareas: reunir los datos de MySQL y solicitar el PDF al microservicio. El controlador devuelve después el archivo como respuesta HTTP”.
+
+
+ALEJANDRO MUESTRA COMPROBANTEDATOSSERVICE
+
+reciclajes.findById(idReciclaje)
+solicitud.getReciclador()
+new ComprobanteRequest(...)
+
+Qué significa. findById busca el registro persistido. La solicitud aporta ciudadano, reciclador y material. Las validaciones evitan generar un documento con relaciones incompletas. new ComprobanteRequest construye el DTO; los puntos suspensivos resumen sus parámetros, no son código para copiar.
+
+Puedes decir. “Aquí no inventamos los nombres o el peso del comprobante. Construimos el DTO a partir de los datos guardados y comprobamos que existan las relaciones necesarias”.
+
+
+DARNELLI MUESTRA COMPROBANTECLIENT
+
+comprobantesRestClient.post().uri("/api/comprobantes")
+    .contentType(MediaType.APPLICATION_JSON)
+    .accept(MediaType.APPLICATION_PDF)
+    .body(datos).retrieve().toEntity(byte[].class);
+
+Qué significa. post inicia la petición; uri indica la ruta del generador; contentType describe el JSON que se envía; accept pide un PDF; body incluye el DTO; retrieve obtiene la respuesta y toEntity la convierte en cuerpo de bytes y cabeceras. La dirección base se configura fuera de esta clase.
+
+
+DARNELLI MUESTRA COMPROBANTEPDFSERVICE DEL MICROSERVICIO
+
+Puedes decir. “PDFBox construye el contenido del documento en este servicio. La aplicación independiente devuelve application/pdf; el backend no genera internamente ese diseño. Cada proyecto tiene su propio pom.xml”.
+
+En SecurityConfig.java pueden señalar requestMatchers para explicar los permisos. El filtro limita las rutas antes del controlador. En este proyecto esas reglas se configuran centralmente; no digan que todos los permisos están puestos como anotaciones en los métodos de los controladores.
+
+
+
+=================================================================
+CONCLUSIONES Y RESPUESTAS PARA EL PROFESOR
+=================================================================
+
+
+ALEJANDRO DE 13 A 14 MINUTOS
+
+Puedes decir. “Aprendimos a organizar un backend por capas, relacionar sus entidades y proteger las operaciones mediante autenticación y roles. Las pruebas nos ayudan a comprobar tanto las respuestas exitosas como los rechazos esperados. En la integración aprendimos a manejar el resultado correcto y los fallos de conexión entre aplicaciones”.
+
+
+DARNELLI DE 14 A 15 MINUTOS
+
+Puedes decir. “El valor del microservicio es separar la generación de documentos. Podemos mantener y desplegar el generador por su cuenta y, en un entorno preparado para ello, asignarle más recursos cuando aumente la demanda. Su contrato JSON a PDF también puede reutilizarse. Como mejoras proponemos control de propiedad por usuario, protección de la comunicación al desplegar y más automatización de geolocalización y notificaciones”.
+
+
+PREGUNTAS FRECUENTES Y CÓMO RESPONDERLAS
+
+¿Por qué es un microservicio? Porque implementa una función concreta, tiene aplicación y proceso propios, expone una API y el backend lo consume por HTTP. Su separación se comprueba al detenerlo y reiniciarlo sin reiniciar 8080.
+
+¿Por qué no tiene base de datos? Porque genera un documento con los datos recibidos. El backend conserva la persistencia. La actividad permite microservicios de procesamiento sin base propia.
+
+¿Dónde está la integración? En ComprobanteClient del backend: hace POST a /api/comprobantes del generador. El flujo visible empieza en GET /api/reciclajes/{id}/comprobante de 8080.
+
+¿Qué diferencia hay entre 401 y 403? 401 indica falta de autenticación válida. 403 indica que hay autenticación, pero el rol no tiene permiso para esa operación.
+
+¿Es más rápido? No medimos rendimiento comparativo. El beneficio demostrado es la separación de responsabilidades y ejecución. Escalar por separado es una posibilidad que requiere configurar el entorno.
+
+¿El PDF es un certificado firmado? No. Es un comprobante generado con datos registrados. No incorpora firma digital ni certifica una medición automática.
+
+¿El microservicio aplica los mismos roles? El punto de acceso del backend aplica ADMIN o RECICLADOR. El generador no implementa ese mismo login JWT y está configurado por defecto para acceso local. Al desplegarlo fuera del equipo habría que proteger la comunicación y su acceso.
+
+¿Qué falta mejorar? La autorización por propietario del registro, restricciones más completas de transición de estados y el despliegue protegido. Eviten afirmar que un usuario del mismo rol solo puede consultar sus propios registros si esa comprobación no está implementada.
+
+
+
+=================================================================
+APOYO PARA EXPLICAR UNA PRUEBA UNITARIA
+=================================================================
+
+Este apartado es de repaso y respaldo si el profesor pregunta por las pruebas anteriores. No es necesario ejecutarlo dentro de los quince minutos del flujo principal.
+
+
+CASO SENCILLO DEL CÓDIGO REAL
+
+Abrir ComprobanteDatosServiceTest.java. El método reciclajeInexistenteProduce404 valida qué sucede al pedir los datos de un reciclaje que no existe. El servicio es real; el repositorio se simula con Mockito para que la prueba no dependa de MySQL.
+
+when(repositorio.findById(20L)).thenReturn(Optional.empty());
+var error = assertThrows(ResponseStatusException.class,
+        () -> servicio.cargar(20L));
+assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+
+Primera línea. when indica qué llamada se está simulando. findById(20L) representa buscar el ID 20 como Long. Optional.empty significa que el repositorio simulado no encontró ese reciclaje. No se borra ni consulta un registro real de MySQL.
+
+Segunda instrucción. assertThrows ejecuta servicio.cargar(20L) y exige que lance ResponseStatusException. La variable error guarda esa excepción para revisarla. Si no se lanza, la prueba falla.
+
+Última línea. assertEquals compara el estado esperado NOT_FOUND, equivalente a 404, con el estado que produjo la excepción. Si difieren, la prueba falla.
+
+Puedes decir. “Preparo un repositorio que no encuentra el registro. Ejecuto el servicio real y compruebo que responde con la excepción 404 esperada. La prueba pasa aunque el caso probado sea un error de negocio, porque ese es el resultado correcto para un ID inexistente”.
+
+
+CÓMO EJECUTARLA Y RECONOCER EL RESULTADO
+
+En VS Code, pulsar el triángulo del método @Test. Mostrar la marca verde del resultado. También pueden ejecutar desde la terminal:
+
+.\mvnw.cmd "-Dtest=ComprobanteDatosServiceTest" test
+
+Maven debe mostrar BUILD SUCCESS y Failures: 0, Errors: 0. Este comando ejecuta los tres métodos de esa clase. Los avisos WARNING de Mockito no equivalen por sí solos a fallos.
+
+
+CÓMO EXPLICAR UN FALLO SIN DAÑAR EL PROYECTO
+
+Si se esperara 200 en lugar de 404, la comparación fallaría: el servicio produce 404 correctamente y la expectativa sería incorrecta. Si el servicio dejara de lanzar la excepción, fallaría assertThrows. Entiendan estos escenarios; no necesitan cambiar el código para demostrar el caso correcto. Si hacen un ensayo con cambios, restáurenlos antes de presentar.
+
+Una prueba unitaria aislada no acredita la conexión real con MySQL ni con el generador. La verificación local completa del 2 de diciembre aprobó 29 pruebas del backend y 5 del generador. El backend utilizó ambigps_pruebas_automaticas, separado de la base de demostración. El ensayo HTTP también comprobó PDF 200, caída 503 y recuperación 200. La ejecución de CI se acredita por separado con su enlace.
+
+
+
+=================================================================
+AUDITORÍA CI Y LISTA DE COMPROBACIÓN
+=================================================================
+
+
+APOYO DE MYSQL SI PREGUNTA POR AUDITORÍA
+
+En MySQL Workbench, ejecutar consultas de lectura, con el esquema habitual de esta instalación:
+
+USE ambigps;
+SHOW TRIGGERS;
+SELECT id_auditoria, usuario_actor, accion, fecha_hora,
+       tabla_afectada, id_registro, datos_anteriores, datos_nuevos
+FROM auditoria_sistema
+WHERE tabla_afectada = 'reciclajes'
+ORDER BY id_auditoria DESC LIMIT 10;
+
+Explicas. “El trigger se ejecuta al producirse la escritura en la tabla. Registra la acción, el actor, el momento y los datos anteriores o nuevos. EscrituraAuditada comunica el actor autenticado a la conexión usada para escribir”. Identifica el idReciclaje de tu demostración; no confundas registros de ensayos anteriores. No reinstales ni borres triggers en vivo.
+
+
+APOYO DE GITHUB ACTIONS SI PREGUNTA POR CI
+
+Abre una ejecución real del repositorio en Actions. Muestra su commit, resultado y paso de Maven. Explica que CI automatiza compilación y pruebas; no garantiza por sí solo ausencia de errores ni significa que la aplicación se haya desplegado.
+
+El workflow .github/workflows/ci.yaml se activa con push a main, pruebas-darnelli o final-alejandro-darnelli, con PR hacia main y mediante ejecución manual. Tiene dos trabajos: backend con MySQL temporal y microservicio independiente. Ambos compilan y ejecutan sus pruebas con verify y guardan reportes descargables. Muestra una ejecución del commit actual; no uses una antigua como evidencia de cambios nuevos.
+
+
+SI APARECE UN PROBLEMA EN VIVO
+
+
+
+Resultado | Qué comprobar
+
+No abre Swagger | Proceso Started, URL y puerto correctos
+
+401 | Token ausente o inválido; volver a hacer login y autorizar
+
+403 | Rol de la cuenta y token realmente guardado en Authorize
+
+400 al registrar | JSON válido, ID numérico y peso positivo
+
+404 o 409 de PDF | ID de reciclaje y reciclador asignado a su solicitud
+
+503 de PDF | Generador iniciado en 8081; esperar Started
+
+
+ANTES DE ENTRAR AL SALÓN
+
+Comprobar MySQL y ambos procesos. Abrir Swagger, TXT y clases. Confirmar cuentas e IDs. Ensayar el cambio de token, la descarga del PDF y Ctrl+C del generador. Guardar capturas de respaldo. Cronometrar el recorrido y repartir la palabra. No hacer cambios de código ni de esquema durante la demostración.
+
+Fuente: Guía para la Sustentación Final – proyecto2.pdf del docente y código local de AmbiGPSBeta, rama final-alejandro-darnelli. Esta guía de repaso describe el flujo preparado; los resultados deben observarse al ejecutarlo. Las contraseñas incluidas corresponden a cuentas de demostración del proyecto.

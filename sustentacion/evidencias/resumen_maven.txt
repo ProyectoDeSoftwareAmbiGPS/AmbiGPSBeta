@@ -1,0 +1,63 @@
+﻿BACKEND — Extracto de consola Maven
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.559 s -- in com.example.seven.AmbiGPSBeta.service.ComprobanteClientTest
+[INFO] Running com.example.seven.AmbiGPSBeta.service.ComprobanteDatosServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.183 s -- in com.example.seven.AmbiGPSBeta.service.ComprobanteDatosServiceTest
+[INFO] Running com.example.seven.AmbiGPSBeta.service.GestionSolicitudesTest
+PRUEBA APROBADA - Material y foto actualizados. Usuario, reciclador y estado conservados.
+PRUEBA APROBADA - Se consultaron las solicitudes del usuario 4 y se devolvio la lista esperada.
+PRUEBA APROBADA - Se busco la solicitud 10 y se solicito su eliminacion al repositorio.
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.226 s -- in com.example.seven.AmbiGPSBeta.service.GestionSolicitudesTest
+[INFO] Running com.example.seven.AmbiGPSBeta.service.QRServiceTest
+PRUEBA APROBADA - Se conservo el codigo QR-PRUEBA-001 y se solicito su guardado.
+PRUEBA APROBADA - Se genero un codigo con prefijo QR- y se solicito su guardado.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.111 s -- in com.example.seven.AmbiGPSBeta.service.QRServiceTest
+[INFO] Running com.example.seven.AmbiGPSBeta.service.SolicitudRecoleccionServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.example.seven.AmbiGPSBeta.service.SolicitudRecoleccionServiceTest
+[INFO] Running com.example.seven.AmbiGPSBeta.service.TipoMaterialServiceTest
+PRUEBA APROBADA - Material duplicado rechazado y guardado evitado.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.117 s -- in com.example.seven.AmbiGPSBeta.service.TipoMaterialServiceTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ AmbiGPSBeta ---
+[INFO] Building jar: D:\Mio\Docuemnto\PROYECTO DE SOFTWARE II\AmbiGPSBeta\target\AmbiGPSBeta-0.0.1-SNAPSHOT.jar
+[INFO]
+[INFO] --- spring-boot:4.1.1:repackage (repackage) @ AmbiGPSBeta ---
+[INFO] Replacing main artifact D:\Mio\Docuemnto\PROYECTO DE SOFTWARE II\AmbiGPSBeta\target\AmbiGPSBeta-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to D:\Mio\Docuemnto\PROYECTO DE SOFTWARE II\AmbiGPSBeta\target\AmbiGPSBeta-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  38.306 s
+[INFO] Finished at: 2026-12-02T14:21:47-05:00
+[INFO] ------------------------------------------------------------------------
+
+MICROSERVICIO — Extracto de consola Maven
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-02T14:21:25.380-05:00  INFO 20456 --- [ambigps-comprobantes] [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-02T14:21:25.380-05:00  INFO 20456 --- [ambigps-comprobantes] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-02T14:21:25.383-05:00  INFO 20456 --- [ambigps-comprobantes] [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 3 ms
+2026-12-02T14:21:27.573-05:00  INFO 20456 --- [ambigps-comprobantes] [1-auto-1-exec-6] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 567 ms
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.47 s -- in com.ambigps.comprobantes.ComprobanteApiTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO]
+[INFO] --- jar:3.5.1:jar (default-jar) @ comprobantes ---
+[INFO]
+[INFO] --- spring-boot:4.1.1:repackage (repackage) @ comprobantes ---
+[INFO] Replacing main artifact D:\Mio\Docuemnto\PROYECTO DE SOFTWARE II\AmbiGPSBeta\microservicios\comprobantes\target\comprobantes-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to D:\Mio\Docuemnto\PROYECTO DE SOFTWARE II\AmbiGPSBeta\microservicios\comprobantes\target\comprobantes-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.971 s
+[INFO] Finished at: 2026-12-02T14:21:30-05:00
+[INFO] ------------------------------------------------------------------------

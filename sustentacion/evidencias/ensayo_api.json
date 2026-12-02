@@ -1,0 +1,171 @@
+{
+  "Fecha": "2026-12-02 14:24:26 -05:00",
+  "BaseUrl": "http://localhost:8080",
+  "IdSolicitud": 6,
+  "IdReciclaje": 6,
+  "Nota": "Peticiones HTTP reales. Registros temporales retirados; sus eventos de auditoria permanecen. Tokens y contrasenas omitidos.",
+  "Resultados": [
+    {
+      "Prueba": "Ruta privada sin token",
+      "Metodo": "GET",
+      "Ruta": "/api/tipos-material",
+      "Esperado": 401,
+      "Observado": 401,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Login incorrecto",
+      "Metodo": "POST",
+      "Ruta": "/api/auth/login",
+      "Esperado": 401,
+      "Observado": 401,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Login de tres roles",
+      "Metodo": "POST",
+      "Ruta": "/api/auth/login",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": "ADMIN, USUARIO y RECICLADOR. Tokens omitidos del reporte."
+    },
+    {
+      "Prueba": "Catalogo autorizado",
+      "Metodo": "GET",
+      "Ruta": "/api/tipos-material",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Roles denegados a USUARIO",
+      "Metodo": "GET",
+      "Ruta": "/api/roles",
+      "Esperado": 403,
+      "Observado": 403,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Roles autorizados a ADMIN",
+      "Metodo": "GET",
+      "Ruta": "/api/roles",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Crear solicitud",
+      "Metodo": "POST",
+      "Ruta": "/api/solicitudes",
+      "Esperado": 201,
+      "Observado": 201,
+      "Correcto": true,
+      "Detalle": "idSolicitud=6; estado=PENDIENTE"
+    },
+    {
+      "Prueba": "Asignar reciclador",
+      "Metodo": "PATCH",
+      "Ruta": "/api/solicitudes/6/asignar/2",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": "estado=ASIGNADO"
+    },
+    {
+      "Prueba": "Registrar reciclaje",
+      "Metodo": "POST",
+      "Ruta": "/api/reciclajes",
+      "Esperado": 201,
+      "Observado": 201,
+      "Correcto": true,
+      "Detalle": "idReciclaje=6; pesoKg=2.50"
+    },
+    {
+      "Prueba": "Completar solicitud",
+      "Metodo": "PATCH",
+      "Ruta": "/api/solicitudes/6/estado/COMPLETADO",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": "estado=COMPLETADO; fechaFinalizacion=12/02/2026 14:24:18"
+    },
+    {
+      "Prueba": "PDF integrado desde 8080",
+      "Metodo": "GET",
+      "Ruta": "/api/reciclajes/6/comprobante",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": "Content-Type=application/pdf; bytes=9888"
+    },
+    {
+      "Prueba": "PDF sin autenticacion",
+      "Metodo": "GET",
+      "Ruta": "/api/reciclajes/6/comprobante",
+      "Esperado": 401,
+      "Observado": 401,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "PDF denegado a USUARIO",
+      "Metodo": "GET",
+      "Ruta": "/api/reciclajes/6/comprobante",
+      "Esperado": 403,
+      "Observado": 403,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Generador detenido",
+      "Metodo": "GET",
+      "Ruta": "/api/reciclajes/6/comprobante",
+      "Esperado": 503,
+      "Observado": 503,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Backend sigue disponible",
+      "Metodo": "GET",
+      "Ruta": "/api/tipos-material",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "PDF recuperado sin reiniciar backend",
+      "Metodo": "GET",
+      "Ruta": "/api/reciclajes/6/comprobante",
+      "Esperado": 200,
+      "Observado": 200,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Retirar reciclaje del ensayo",
+      "Metodo": "DELETE",
+      "Ruta": "/api/reciclajes/6",
+      "Esperado": 204,
+      "Observado": 204,
+      "Correcto": true,
+      "Detalle": ""
+    },
+    {
+      "Prueba": "Retirar solicitud del ensayo",
+      "Metodo": "DELETE",
+      "Ruta": "/api/solicitudes/6",
+      "Esperado": 204,
+      "Observado": 204,
+      "Correcto": true,
+      "Detalle": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "commit_verificado": "4e027e68f53c978ab7deebdcc872281e3813f9d0",
+  "url": "https://github.com/ProyectoDeSoftwareAmbiGPS/AmbiGPSBeta/actions/runs/46953843746",
+  "estado": "completed",
+  "resultado": "success",
+  "pr": "https://github.com/ProyectoDeSoftwareAmbiGPS/AmbiGPSBeta/pull/21",
+  "trabajos": [
+    {
+      "nombre": "Backend con MySQL de pruebas",
+      "estado": "completed",
+      "resultado": "success"
+    },
+    {
+      "nombre": "Microservicio de comprobantes",
+      "estado": "completed",
+      "resultado": "success"
+    }
+  ],
+  "reportes": [
+    {
+      "nombre": "pruebas-backend",
+      "id": 15646260400,
+      "expirado": false
+    },
+    {
+      "nombre": "pruebas-comprobantes",
+      "id": 15645018246,
+      "expirado": false
+    }
+  ],
+  "nota": "La captura ci_github.jpg corresponde a esta ejecución. Los cambios posteriores de evidencias no modifican el código de la aplicación."
+}
